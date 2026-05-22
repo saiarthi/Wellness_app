@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#C03888">
+<title>Sai's Wellness Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#FBF7FF; --surface:#FFFFFF; --surface2:#F7F2FC;
+  --pink:#E86FA8; --pink-soft:#F2A8CC; --pink-pale:#FDEEF5; --pink-deep:#B84880;
+  --lav:#9B7FD4; --lav-soft:#C4AEED; --lav-pale:#F0EBFB; --lav-deep:#6A4FAA;
+  --mauve:#C890B8; --mauve-deep:#8A5070;
+  --sage:#90B898; --sage-deep:#507858;
+  --gold:#C9A96E; --gold-deep:#8A6A30;
+  --text-dark:#2A1F2E; --text-mid:#6B4870; --text-light:#A888A8;
+  --shadow:rgba(155,127,212,0.10); --shadow2:rgba(232,111,168,0.12);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text-dark);overscroll-behavior:none;}
+
+/* ── LAYOUT ── */
+.app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;position:relative;}
+.app-body{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(70px + var(--safe-bot));}
+.app-body::before,.app-body::after{content:'';position:fixed;pointer-events:none;z-index:0;}
+.app-body::before{top:-80px;right:-60px;width:280px;height:280px;background:radial-gradient(circle,rgba(232,111,168,0.16) 0%,transparent 68%);}
+.app-body::after{bottom:80px;left:-50px;width:240px;height:240px;background:radial-gradient(circle,rgba(155,127,212,0.14) 0%,transparent 68%);}
+
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(140deg,#7A2060 0%,#C03888 30%,var(--pink) 58%,#D4A0C8 80%,var(--lav-soft) 100%);
+  padding:calc(var(--safe-top) + 16px) 20px 22px;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.header::before{content:'✿';position:absolute;top:4px;right:14px;font-size:72px;opacity:0.09;color:white;line-height:1;pointer-events:none;}
+.header-orb{position:absolute;top:18px;right:88px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,0.06);pointer-events:none;}
+.h-date{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.65);margin-bottom:4px;}
+.h-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:white;line-height:1.1;}
+.h-title em{font-style:italic;font-weight:400;}
+.h-sub{font-size:10px;color:rgba(255,255,255,0.58);margin-top:4px;font-weight:300;}
+.badges{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap;}
+.badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.20);border:1px solid rgba(255,255,255,0.28);border-radius:20px;padding:4px 11px;font-size:10px;color:white;font-weight:500;transition:background 0.3s;}
+.badge.hi{background:rgba(255,255,255,0.35);}
+
+/* ── BOTTOM NAV ── */
+.bot-nav{
+  display:flex;background:white;border-top:1px solid rgba(155,127,212,0.12);
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;z-index:200;
+  padding-bottom:var(--safe-bot);
+  box-shadow:0 -2px 20px var(--shadow);
+}
+.nav-btn{
+  flex:1;padding:10px 4px 8px;border:none;background:none;
+  font-family:'DM Sans',sans-serif;font-size:9px;font-weight:600;
+  letter-spacing:0.4px;text-transform:uppercase;color:var(--text-light);
+  cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.nav-btn .ni{font-size:20px;transition:transform 0.2s;}
+.nav-btn.active{color:var(--pink);}
+.nav-btn.active .ni{transform:scale(1.15);}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:var(--pink);margin-top:1px;opacity:0;transition:opacity 0.2s;}
+.nav-btn.active .nav-dot{opacity:1;}
+
+/* ── SECTIONS ── */
+.section{display:none;padding:14px 13px 10px;position:relative;z-index:1;}
+.section.active{display:block;}
+
+/* ── CARDS ── */
+.card{background:white;border-radius:18px;padding:16px;margin-bottom:11px;box-shadow:0 2px 18px var(--shadow);border:1px solid rgba(155,127,212,0.07);}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:500;color:var(--text-dark);margin-bottom:11px;display:flex;align-items:center;gap:8px;}
+
+/* ── TIME BLOCK (routine) ── */
+.time-block{margin-bottom:14px;}
+.time-block-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.time-pill{background:linear-gradient(135deg,var(--pink),var(--lav));color:white;border-radius:20px;padding:4px 12px;font-size:10px;font-weight:700;letter-spacing:0.5px;white-space:nowrap;flex-shrink:0;}
+.time-label{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--text-mid);font-weight:400;}
+.time-line{flex:1;height:1px;background:linear-gradient(to right,rgba(155,127,212,0.2),transparent);}
+
+/* ── CHECK ITEMS ── */
+.check-item{display:flex;align-items:flex-start;gap:11px;padding:9px 6px;border-bottom:1px solid rgba(155,127,212,0.06);cursor:pointer;transition:all 0.18s;border-radius:8px;user-select:none;}
+.check-item:last-child{border-bottom:none;}
+.check-item:active{background:var(--pink-pale);}
+.check-box{width:22px;height:22px;border-radius:50%;border:2px solid var(--pink-soft);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.22s;font-size:12px;color:white;margin-top:1px;}
+.check-item.done .check-box{background:var(--sage);border-color:var(--sage);}
+.check-item.done .check-box::after{content:'✓';}
+.check-label{flex:1;}
+.check-label .cl-main{font-size:13px;color:var(--text-mid);line-height:1.35;display:block;}
+.check-item.done .cl-main{text-decoration:line-through;color:var(--text-light);}
+.check-label .cl-note{font-size:10px;color:var(--text-light);font-style:italic;margin-top:2px;display:block;}
+.check-label .cl-tag{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:6px;margin-top:3px;}
+.cl-tag.supp{background:var(--lav-pale);color:var(--lav-deep);}
+.cl-tag.med{background:var(--pink-pale);color:var(--pink-deep);}
+.cl-tag.food{background:rgba(201,169,110,0.15);color:var(--gold-deep);}
+.cl-tag.move{background:rgba(144,184,152,0.15);color:var(--sage-deep);}
+.check-time{font-size:9px;color:var(--text-light);font-weight:600;white-space:nowrap;margin-top:3px;}
+
+/* ── PROGRESS ── */
+.progress-row{display:flex;align-items:center;gap:14px;margin-bottom:13px;padding:13px;border-radius:16px;background:linear-gradient(135deg,var(--pink-pale),var(--lav-pale));}
+.prog-ring{position:relative;flex-shrink:0;}
+.prog-ring svg{transform:rotate(-90deg);}
+.prog-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:500;color:var(--pink);}
+.prog-info h3{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--text-dark);}
+.prog-info p{font-size:11px;color:var(--text-light);margin-top:2px;}
+
+/* ── PHASE STRIP ── */
+.phase-strip{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;}
+.phase-strip::-webkit-scrollbar{display:none;}
+.phase-chip{flex-shrink:0;padding:5px 11px;border-radius:20px;font-size:10px;font-weight:600;background:var(--lav-pale);color:var(--text-mid);border:1px solid rgba(155,127,212,0.15);white-space:nowrap;}
+.phase-chip.current{background:linear-gradient(135deg,var(--pink),var(--lav));color:white;border-color:transparent;}
+
+/* ── PHASE TIP ── */
+.phase-tip{background:linear-gradient(135deg,var(--pink-pale),var(--lav-pale));border:1px solid rgba(232,111,168,0.16);border-radius:16px;padding:13px 15px;margin-bottom:12px;}
+.phase-tip-title{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--pink-deep);margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+.phase-tip p{font-size:12px;color:var(--text-mid);line-height:1.65;}
+
+/* ── PERIOD CARD ── */
+.period-card{border-radius:18px;padding:15px 16px;margin-bottom:11px;border:1.5px solid var(--pink-soft);background:linear-gradient(135deg,var(--pink-pale),white);box-shadow:0 2px 14px var(--shadow2);}
+.period-card-title{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--pink-deep);margin-bottom:9px;display:flex;align-items:center;gap:7px;}
+.period-date-row{display:flex;align-items:center;gap:9px;}
+.period-date-input{flex:1;border:1.5px solid var(--pink-soft);border-radius:10px;padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-dark);background:white;outline:none;}
+.period-date-input:focus{border-color:var(--pink);}
+.period-save-btn{background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:white;border:none;border-radius:10px;padding:9px 15px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.period-hint{font-size:10px;color:var(--text-light);margin-top:6px;font-style:italic;}
+
+/* ── PERIOD CHECK BANNER ── */
+.pcb{display:none;border-radius:16px;padding:13px 15px;margin-bottom:11px;background:linear-gradient(135deg,rgba(232,111,168,0.10),rgba(155,127,212,0.08));border:1.5px dashed var(--pink-soft);}
+.pcb.show{display:flex;gap:11px;align-items:flex-start;}
+.pcb .ico{font-size:22px;flex-shrink:0;}
+.pcb .bd{flex:1;}
+.pcb h4{font-size:13px;font-weight:600;color:var(--pink-deep);margin-bottom:3px;}
+.pcb p{font-size:11px;color:var(--text-mid);line-height:1.5;margin-bottom:9px;}
+.pcb-btns{display:flex;gap:7px;flex-wrap:wrap;}
+.pcb-btn{padding:6px 13px;border-radius:20px;border:none;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;}
+.pcb-btn.y{background:var(--pink);color:white;}
+.pcb-btn.n{background:var(--lav-pale);color:var(--lav-deep);border:1px solid var(--lav-soft);}
+.pcb-btn.l{background:rgba(155,127,212,0.12);color:var(--lav-deep);border:1px solid var(--lav-soft);}
+
+/* ── TTC CARD ── */
+.ttc-card{background:linear-gradient(135deg,var(--lav-pale),var(--pink-pale));border:1.5px solid rgba(155,127,212,0.18);border-radius:18px;padding:16px;margin-bottom:11px;}
+.ttc-title{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--text-dark);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.ttc-days{display:flex;gap:8px;}
+.ttc-day{flex:1;text-align:center;padding:9px 4px;border-radius:12px;border:1.5px solid rgba(155,127,212,0.18);background:white;}
+.ttc-day.try{background:linear-gradient(135deg,var(--pink),var(--lav));border-color:transparent;}
+.ttc-day .dn{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:var(--text-dark);}
+.ttc-day.try .dn{color:white;}
+.ttc-day .dl{font-size:9px;color:var(--text-light);text-transform:uppercase;letter-spacing:0.4px;margin-top:2px;}
+.ttc-day.try .dl{color:rgba(255,255,255,0.78);}
+.ttc-day .da{font-size:10px;font-weight:600;color:var(--lav);margin-top:3px;}
+.ttc-day.try .da{color:white;}
+.ttc-note{font-size:11px;color:var(--text-light);margin-top:9px;font-style:italic;}
+
+/* ── SUPPLEMENTS ── */
+.supp-group{margin-bottom:4px;}
+.supp-group-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:6px 10px;border-radius:8px;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.sgt-m{background:var(--pink-pale);color:var(--pink-deep);}
+.sgt-a{background:var(--lav-pale);color:var(--lav-deep);}
+.sgt-n{background:rgba(200,144,184,0.12);color:var(--mauve-deep);}
+.sgt-x{background:rgba(200,80,80,0.07);color:#B03030;}
+.supp-row{display:flex;align-items:flex-start;gap:9px;padding:11px 8px;border-bottom:1px solid rgba(155,127,212,0.08);border-radius:8px;}
+.supp-row:last-child{border-bottom:none;}
+.supp-row:nth-child(odd){background:rgba(253,238,245,0.5);}
+.supp-row:nth-child(even){background:rgba(240,235,251,0.4);}
+.sdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.sdot.m{background:var(--pink);}
+.sdot.a{background:var(--lav);}
+.sdot.n{background:var(--mauve);}
+.sdot.x{background:#C05050;}
+.sbody{flex:1;}
+.sname{font-size:14px;font-weight:600;color:#7A3A6A;line-height:1.3;}
+.sdose{font-size:12px;color:#9B7090;margin-top:3px;line-height:1.45;}
+.swhy{font-size:11px;color:var(--pink-deep);font-style:italic;margin-top:3px;line-height:1.45;opacity:0.9;}
+.sbadge{font-size:9px;font-weight:700;padding:3px 8px;border-radius:8px;flex-shrink:0;margin-top:3px;}
+.sb-ttc{background:var(--lav-pale);color:var(--lav-deep);}
+.sb-nerve{background:rgba(144,184,152,0.2);color:#3A7050;}
+.sb-immune{background:var(--pink-pale);color:var(--pink-deep);}
+.sb-avoid{background:rgba(200,80,80,0.1);color:#B03030;}
+
+/* ── REMINDERS ── */
+.sec-label{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text-light);margin:16px 0 7px;}
+.rem-card{display:flex;align-items:center;gap:11px;padding:12px 13px;background:white;border-radius:14px;margin-bottom:8px;box-shadow:0 2px 12px var(--shadow);border-left:3px solid var(--pink-soft);}
+.rem-card.rmed{border-left-color:var(--lav);}
+.rem-card.rwalk{border-left-color:var(--mauve);}
+.rem-card.rsid{border-left-color:var(--lav);}
+.rem-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.ri-s{background:var(--pink-pale);}
+.ri-m{background:var(--lav-pale);}
+.ri-w{background:rgba(200,144,184,0.14);}
+.rem-info{flex:1;}
+.rem-name{font-size:13px;font-weight:600;color:var(--text-dark);margin-bottom:1px;}
+.rem-detail{font-size:10px;color:var(--text-light);line-height:1.4;}
+.rem-time{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:500;color:var(--pink);white-space:nowrap;}
+.rmed .rem-time,.rsid .rem-time{color:var(--lav-deep);}
+.rwalk .rem-time{color:var(--mauve-deep);}
+.notif-banner{background:linear-gradient(135deg,var(--lav-deep),var(--lav));border-radius:14px;padding:13px 15px;margin-bottom:13px;display:flex;align-items:center;gap:11px;}
+.notif-banner .nt h4{color:white;font-size:13px;font-weight:600;}
+.notif-banner .nt p{color:rgba(255,255,255,0.68);font-size:10px;margin-top:2px;}
+.notif-btn{background:white;color:var(--lav-deep);border:none;border-radius:8px;padding:7px 13px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;flex-shrink:0;}
+
+/* ── LOG ── */
+.log-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-light);margin-bottom:6px;display:block;}
+.slider-row{display:flex;align-items:center;gap:9px;margin-bottom:13px;}
+.slider-lbl{font-size:12px;color:var(--text-mid);width:84px;flex-shrink:0;}
+input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:var(--lav-soft);outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--pink);cursor:pointer;box-shadow:0 2px 7px rgba(232,111,168,0.4);}
+.slider-val{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--pink);width:28px;text-align:center;font-weight:500;}
+textarea{width:100%;border:1.5px solid rgba(155,127,212,0.18);border-radius:12px;padding:11px 13px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-dark);background:var(--surface2);resize:none;outline:none;transition:border-color 0.2s;margin-bottom:11px;}
+textarea:focus{border-color:var(--pink);}
+.save-btn{width:100%;padding:14px;border:none;border-radius:13px;background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:white;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.save-btn:active{transform:translateY(1px);}
+.sym-grid{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px;}
+.sym-chip{padding:6px 11px;border-radius:20px;border:1.5px solid rgba(155,127,212,0.18);font-size:11px;color:var(--text-mid);cursor:pointer;transition:all 0.18s;background:var(--surface2);user-select:none;}
+.sym-chip.sel{background:linear-gradient(135deg,var(--pink),var(--lav));color:white;border-color:transparent;}
+
+/* ── HISTORY ── */
+.log-entry{background:white;border-radius:16px;padding:13px;margin-bottom:10px;box-shadow:0 2px 12px var(--shadow);border:1px solid rgba(155,127,212,0.07);}
+.led{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-light);margin-bottom:8px;}
+.log-stats{display:flex;gap:7px;margin-bottom:6px;}
+.log-stat{flex:1;text-align:center;padding:7px 4px;background:var(--surface2);border-radius:8px;}
+.log-stat .v{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;color:var(--pink);}
+.log-stat .l{font-size:9px;color:var(--text-light);text-transform:uppercase;letter-spacing:0.5px;}
+.log-syms{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.log-sym{padding:3px 8px;background:var(--pink-pale);border-radius:10px;font-size:10px;color:var(--pink-deep);}
+.log-note{font-size:12px;color:var(--text-mid);font-style:italic;margin-top:7px;padding-top:7px;border-top:1px solid rgba(155,127,212,0.09);}
+
+/* ── TESTS ── */
+.test-item{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid rgba(155,127,212,0.07);}
+.test-item:last-child{border-bottom:none;}
+.test-ico{font-size:16px;flex-shrink:0;margin-top:1px;}
+.test-body{flex:1;}
+.test-name{font-size:13px;font-weight:600;color:var(--text-dark);}
+.test-why{font-size:11px;color:var(--text-light);margin-top:2px;}
+.test-pri{font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;flex-shrink:0;margin-top:3px;}
+.tp-u{background:var(--pink-pale);color:var(--pink-deep);}
+.tp-s{background:var(--lav-pale);color:var(--lav-deep);}
+.tp-r{background:rgba(144,184,152,0.14);color:var(--sage-deep);}
+
+/* ── WARN ── */
+.warn-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(155,127,212,0.06);font-size:13px;color:var(--text-mid);}
+.warn-item:last-child{border-bottom:none;}
+.wdot{width:7px;height:7px;border-radius:50%;background:#D04040;flex-shrink:0;}
+
+/* ── ALERT ── */
+.alert-box{display:flex;gap:9px;padding:11px 13px;border-radius:12px;margin-bottom:11px;background:rgba(200,80,80,0.05);border:1px solid rgba(200,80,80,0.13);}
+.alert-box .ai{font-size:17px;flex-shrink:0;}
+.alert-box p{font-size:12px;color:#9A2828;line-height:1.55;}
+
+/* ── AVOID LIST ── */
+.avoid-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px;}
+.avoid-chip{padding:5px 11px;border-radius:20px;background:rgba(200,80,80,0.07);border:1px solid rgba(200,80,80,0.15);font-size:11px;color:#A03030;}
+
+/* ── WEEKLY GOALS ── */
+.weekly-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(155,127,212,0.07);}
+.weekly-row:last-child{border-bottom:none;}
+.weekly-row .wi{font-size:18px;flex-shrink:0;}
+.weekly-row .wt{font-size:13px;color:var(--text-mid);}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(42,31,46,0.45);z-index:500;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.modal-overlay.show{display:flex;}
+.modal{background:white;border-radius:22px;padding:26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 8px 40px rgba(155,127,212,0.25);animation:mi 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes mi{from{transform:scale(0.88);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-emoji{font-size:44px;margin-bottom:10px;}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--text-dark);margin-bottom:7px;font-weight:500;}
+.modal p{font-size:13px;color:var(--text-mid);line-height:1.58;margin-bottom:16px;}
+.modal-btns{display:flex;flex-direction:column;gap:8px;}
+.modal-btn{padding:12px;border-radius:12px;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.mb-pri{background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:white;}
+.mb-sec{background:var(--lav-pale);color:var(--lav-deep);}
+.mb-ghost{background:var(--surface2);color:var(--text-light);}
+.modal-date-input{width:100%;border:1.5px solid var(--pink-soft);border-radius:10px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text-dark);background:var(--surface2);outline:none;margin-bottom:12px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:calc(80px + var(--safe-bot));left:50%;transform:translateX(-50%) translateY(16px);background:var(--text-dark);color:white;padding:9px 18px;border-radius:20px;font-size:12px;opacity:0;transition:all 0.28s;z-index:1000;white-space:nowrap;box-shadow:0 4px 16px rgba(42,31,46,0.22);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:28px;color:var(--text-light);}
+.empty-state .em{font-size:34px;margin-bottom:8px;}
+.empty-state p{font-size:12px;font-style:italic;line-height:1.6;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:rgba(155,127,212,0.22);border-radius:2px;}
+
+/* ── WATER TRACKER ── */
+.water-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.water-glass{font-size:22px;cursor:pointer;transition:transform 0.15s;user-select:none;}
+.water-glass:active{transform:scale(1.3);}
+.water-count{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--lav);font-weight:500;}
+.water-label{font-size:11px;color:var(--text-light);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-orb"></div>
+  <div class="h-date" id="headerDate"></div>
+  <div class="h-title">Sai's <em>Wellness</em> Journal</div>
+  <div class="h-sub">MOGAD Recovery · TTC Plan · Nerve Support</div>
+  <div class="badges">
+    <div class="badge" id="cycleBadge">🌸 Day — · —</div>
+    <div class="badge" id="ttcBadge">🌟 —</div>
+  </div>
+</div>
+
+<!-- SCROLL BODY -->
+<div class="app-body" id="appBody">
+
+  <!-- ══════════════ TODAY ══════════════ -->
+  <div id="tab-today" class="section active">
+
+    <!-- Period card -->
+    <div class="period-card">
+      <div class="period-card-title">🩷 Period Start Date</div>
+      <div class="period-date-row">
+        <input type="date" id="periodDateInput" class="period-date-input" onchange="onPeriodChange(this.value)">
+        <button class="period-save-btn" onclick="savePeriodFromInput()">Update</button>
+      </div>
+      <div class="period-hint" id="periodHint"></div>
+    </div>
+
+    <!-- Period check banner -->
+    <div class="pcb" id="pcb">
+      <div class="ico">🩷</div>
+      <div class="bd">
+        <h4>Did your period arrive?</h4>
+        <p id="pcbMsg"></p>
+        <div class="pcb-btns">
+          <button class="pcb-btn y" onclick="periodStartedToday()">Yes, today</button>
+          <button class="pcb-btn n" onclick="periodNotYet()">Not yet</button>
+          <button class="pcb-btn l" onclick="showLatePeriodModal()">It's late / Testing</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress ring -->
+    <div class="progress-row">
+      <div class="prog-ring">
+        <svg width="60" height="60" viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(232,111,168,0.18)" stroke-width="5"/>
+          <circle cx="30" cy="30" r="24" fill="none" stroke="url(#pg)" stroke-width="5"
+            stroke-dasharray="151" id="progressCircle" stroke-dashoffset="151" stroke-linecap="round"/>
+          <defs><linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#E86FA8"/><stop offset="100%" stop-color="#9B7FD4"/>
+          </linearGradient></defs>
+        </svg>
+        <div class="prog-text" id="progressText">0%</div>
+      </div>
+      <div class="prog-info">
+        <h3 id="progressLabel">Start your day ✨</h3>
+        <p id="progressSub">Tap items to check off</p>
+      </div>
+    </div>
+
+    <!-- Phase strip -->
+    <div class="phase-strip">
+      <div class="phase-chip" id="chip0">🔴 Days 1–5 · Menstrual</div>
+      <div class="phase-chip" id="chip1">🌱 Days 6–11 · Follicular</div>
+      <div class="phase-chip" id="chip2">🌟 Days 11–15 · Ovulation</div>
+      <div class="phase-chip" id="chip3">🌙 Days 16–28 · Luteal</div>
+    </div>
+
+    <!-- Phase tip -->
+    <div class="phase-tip">
+      <div class="phase-tip-title">💡 Phase Focus</div>
+      <p id="phaseTip">Loading…</p>
+    </div>
+
+    <!-- ══ DAILY ROUTINE CHECKLIST ══ -->
+
+    <!-- 6:30 AM - Wake Up -->
+    <div class="card">
+      <div class="card-title">🌅 6:30 – 7:00 AM · Wake Up</div>
+      <div id="list-wakeup"></div>
+    </div>
+
+    <!-- 7:00 AM - Empty Stomach -->
+    <div class="card">
+      <div class="card-title">🫖 7:00 AM · Empty Stomach</div>
+      <div id="list-empty"></div>
+    </div>
+
+    <!-- 7:20 AM - Movement -->
+    <div class="card">
+      <div class="card-title">🚶‍♀️ 7:20 – 7:40 AM · Gentle Movement</div>
+      <div id="list-movement"></div>
+    </div>
+
+    <!-- 8:00 AM - Breakfast + Supplements -->
+    <div class="card">
+      <div class="card-title">🍳 8:00 AM · Breakfast + Supplements</div>
+      <div id="list-breakfast"></div>
+    </div>
+
+    <!-- 8:45 AM - Siddha Morning -->
+    <div class="card">
+      <div class="card-title">🌿 8:45 – 9:00 AM · Siddha Medication</div>
+      <div id="list-siddha-am"></div>
+    </div>
+
+    <!-- Water tracker -->
+    <div class="card">
+      <div class="card-title">💧 Water Tracker</div>
+      <p style="font-size:12px;color:var(--text-light);margin-bottom:8px;">Goal: 2.5–3 litres daily. Tap a glass to count.</p>
+      <div class="water-row">
+        <span class="water-glass" onclick="addGlass()">🥛</span>
+        <span class="water-glass" onclick="addGlass()">🥛</span>
+        <span class="water-glass" onclick="addGlass()">🥛</span>
+        <span class="water-glass" onclick="addGlass()">🥛</span>
+        <span class="water-glass" onclick="addGlass()">🥛</span>
+        <span class="water-glass" onclick="addGlass()">🥛</span>
+        <div style="margin-left:auto;text-align:right;">
+          <div class="water-count" id="waterCount">0 / 10</div>
+          <div class="water-label">glasses today</div>
+        </div>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:8px;">
+        <button onclick="resetWater()" style="font-size:10px;padding:4px 10px;border:1px solid rgba(155,127,212,0.2);border-radius:8px;background:var(--surface2);color:var(--text-light);cursor:pointer;font-family:'DM Sans',sans-serif;">Reset</button>
+        <span style="font-size:10px;color:var(--text-light);align-self:center;font-style:italic;">Tip: One bottle can include mild jeera infusion</span>
+      </div>
+    </div>
+
+    <!-- 12:30 PM - Lunch -->
+    <div class="card">
+      <div class="card-title">🥗 12:30 – 1:30 PM · Lunch + Supplements</div>
+      <div id="list-lunch"></div>
+    </div>
+
+    <!-- 1:45 PM - Post lunch walk -->
+    <div class="card">
+      <div class="card-title">🌿 1:45 PM · Post-Lunch Walk</div>
+      <div id="list-postlunch"></div>
+    </div>
+
+    <!-- 4:30 PM - Snack -->
+    <div class="card">
+      <div class="card-title">🌰 4:30 – 5:30 PM · Light Snack</div>
+      <div id="list-snack"></div>
+    </div>
+
+    <!-- 6:00 PM - Evening movement -->
+    <div class="card">
+      <div class="card-title">🚶‍♀️ 6:00 – 6:30 PM · Evening Movement</div>
+      <div id="list-evening"></div>
+    </div>
+
+    <!-- 7:30 PM - Dinner -->
+    <div class="card">
+      <div class="card-title">🍲 7:30 – 8:30 PM · Dinner</div>
+      <div id="list-dinner"></div>
+    </div>
+
+    <!-- 9:00 PM - Siddha Night -->
+    <div class="card">
+      <div class="card-title">🌿 9:00 PM · Siddha Medication</div>
+      <div id="list-siddha-pm"></div>
+    </div>
+
+    <!-- 9:30 PM - Night recovery -->
+    <div class="card">
+      <div class="card-title">🌙 9:30 PM · Night Recovery Stack</div>
+      <div id="list-nightstack"></div>
+    </div>
+
+    <!-- 10:30 PM - Sleep -->
+    <div class="card">
+      <div class="card-title">😴 10:30 – 11:00 PM · Sleep</div>
+      <div id="list-sleep"></div>
+    </div>
+
+    <!-- TTC countdown -->
+    <div class="ttc-card">
+      <div class="ttc-title">🌟 TTC Window This Cycle</div>
+      <div class="ttc-days" id="ttcDays"></div>
+      <div class="ttc-note" id="ttcNote"></div>
+    </div>
+
+  </div><!-- /today -->
+
+  <!-- ══════════════ SUPPLEMENTS ══════════════ -->
+  <div id="tab-supplements" class="section">
+
+    <div class="alert-box"><div class="ai">⚠️</div><p>Review all supplements with your neurologist before starting, especially during TTC. Dosages are guidance — confirm based on your blood test results.</p></div>
+
+    <div class="supp-group">
+      <div class="supp-group-title sgt-m">🌅 8:00 AM — With Breakfast</div>
+      <div class="supp-row"><div class="sdot m"></div><div class="sbody"><div class="sname">Methylcobalamin (B12)</div><div class="sdose">1000 mcg · Sublingual preferred · With breakfast</div><div class="swhy">Myelin repair · Nerve conduction · Critical for MOGAD</div></div><span class="sbadge sb-nerve">Nerve</span></div>
+      <div class="supp-row"><div class="sdot m"></div><div class="sbody"><div class="sname">CoQ10 (Ubiquinol form)</div><div class="sdose">100–200 mg · With fat · Ubiquinol absorbed better</div><div class="swhy">Mitochondrial energy for nerves · Egg quality · Antioxidant</div></div><span class="sbadge sb-ttc">TTC</span></div>
+      <div class="supp-row"><div class="sdot m"></div><div class="sbody"><div class="sname">Lactoferrin</div><div class="sdose">200–300 mg · 30 min gap from other supps</div><div class="swhy">Immune modulation · Anti-inflammatory · Gut-immune axis</div></div><span class="sbadge sb-immune">Immune</span></div>
+      <div class="supp-row"><div class="sdot m"></div><div class="sbody"><div class="sname">Methylfolate (5-MTHF)</div><div class="sdose">400–800 mcg · With food</div><div class="swhy">Neural tube development · Better absorbed than folic acid</div></div><span class="sbadge sb-ttc">TTC</span></div>
+      <div class="supp-row"><div class="sdot m"></div><div class="sbody"><div class="sname">Omega-3 (DHA + EPA)</div><div class="sdose">1–2g · Fish oil or algae-based · With fat</div><div class="swhy">Reduces neuroinflammation · DHA supports myelin membrane</div></div><span class="sbadge sb-nerve">Nerve</span></div>
+      <div class="supp-row"><div class="sdot m"></div><div class="sbody"><div class="sname">Choline (CDP-Choline or Alpha-GPC)</div><div class="sdose">250–500 mg · Eggs are also a good source</div><div class="swhy">Myelin synthesis · Neural tube formation · Early brain dev</div></div><span class="sbadge sb-ttc">TTC</span></div>
+    </div>
+
+    <div class="supp-group" style="margin-top:14px;">
+      <div class="supp-group-title sgt-a">☀️ 12:30 PM — With Lunch (fat-soluble)</div>
+      <div class="supp-row"><div class="sdot a"></div><div class="sbody"><div class="sname">Vitamin D3 + K2</div><div class="sdose">2000–4000 IU D3 · 100 mcg K2 MK7 · With fatty meal</div><div class="swhy">Immune modulation · Nerve protection · K2 directs calcium</div></div><span class="sbadge sb-immune">Immune</span></div>
+      <div class="supp-row"><div class="sdot a"></div><div class="sbody"><div class="sname">Vitamin E (mixed tocopherols)</div><div class="sdose">200–400 IU · With fat-containing meal</div><div class="swhy">Protects nerve cell membranes · Uterine lining support</div></div><span class="sbadge sb-ttc">TTC</span></div>
+      <div class="supp-row"><div class="sdot a"></div><div class="sbody"><div class="sname">Vitamin C</div><div class="sdose">500 mg · With meal</div><div class="swhy">Antioxidant · Collagen for nerve sheath · Immune support</div></div><span class="sbadge sb-nerve">Nerve</span></div>
+      <div class="supp-row"><div class="sdot a"></div><div class="sbody"><div class="sname">NAC (N-Acetyl Cysteine)</div><div class="sdose">600 mg · With or between meals</div><div class="swhy">Glutathione precursor · Oxidative stress protection</div></div><span class="sbadge sb-nerve">Nerve</span></div>
+      <div class="supp-row"><div class="sdot a"></div><div class="sbody"><div class="sname">Iron (Ferrous bisglycinate)</div><div class="sdose">25–36 mg · Only if bloodwork confirms deficiency</div><div class="swhy">Replaces menstrual loss · Gentle form, less constipating</div></div><span class="sbadge sb-ttc">TTC</span></div>
+    </div>
+
+    <div class="supp-group" style="margin-top:14px;">
+      <div class="supp-group-title sgt-n">🌙 9:30 PM — Night Recovery Stack</div>
+      <div class="supp-row"><div class="sdot n"></div><div class="sbody"><div class="sname">Magnesium Glycinate</div><div class="sdose">200–350 mg · Before sleep</div><div class="swhy">Nerve relaxation · Deep sleep · Reduces inflammation</div></div><span class="sbadge sb-nerve">Nerve</span></div>
+      <div class="supp-row"><div class="sdot n"></div><div class="sbody"><div class="sname">Glycine</div><div class="sdose">2–3g · Mix in warm water</div><div class="swhy">Sleep depth · Collagen building · Nerve calming</div></div><span class="sbadge sb-nerve">Nerve</span></div>
+      <div class="supp-row"><div class="sdot n"></div><div class="sbody"><div class="sname">Zinc Bisglycinate</div><div class="sdose">15–25 mg · Away from iron</div><div class="swhy">Immune regulation · Reproductive health · Nerve repair</div></div><span class="sbadge sb-ttc">TTC</span></div>
+      <div class="supp-row"><div class="sdot n"></div><div class="sbody"><div class="sname">Inositol (Myo-Inositol)</div><div class="sdose">2g · Mix in water before bed</div><div class="swhy">Hormone regulation · Egg quality · Nerve signalling</div></div><span class="sbadge sb-ttc">TTC</span></div>
+    </div>
+
+    <div class="supp-group" style="margin-top:14px;">
+      <div class="supp-group-title sgt-x">🚫 Avoid / Caution During TTC</div>
+      <div class="supp-row"><div class="sdot x"></div><div class="sbody"><div class="sname">Ashwagandha</div><div class="sdose">Avoid during TTC and pregnancy</div><div class="swhy">Can stimulate uterine contractions</div></div><span class="sbadge sb-avoid">Avoid</span></div>
+      <div class="supp-row"><div class="sdot x"></div><div class="sbody"><div class="sname">High-dose Vitamin A (retinol)</div><div class="sdose">Avoid above 5000 IU · Beta-carotene is fine</div><div class="swhy">Teratogenic in high doses</div></div><span class="sbadge sb-avoid">Avoid</span></div>
+      <div class="supp-row"><div class="sdot x"></div><div class="sbody"><div class="sname">Herbal immune stimulants</div><div class="sdose">Echinacea, elderberry — caution with MOGAD</div><div class="swhy">May trigger immune flare in autoimmune conditions</div></div><span class="sbadge sb-avoid">Avoid</span></div>
+      <div class="supp-row"><div class="sdot x"></div><div class="sbody"><div class="sname">High-dose Iodine</div><div class="sdose">Stay under 150 mcg unless directed</div><div class="swhy">Can trigger thyroid autoimmunity</div></div><span class="sbadge sb-avoid">Caution</span></div>
+    </div>
+
+    <div class="card" style="margin-top:14px;background:linear-gradient(135deg,var(--lav-pale),white);">
+      <div class="card-title" style="font-size:15px;">🧪 Required Blood Tests</div>
+      <div id="testList"></div>
+    </div>
+
+    <!-- Weekly goals -->
+    <div class="card" style="margin-top:2px;">
+      <div class="card-title" style="font-size:15px;">🎯 Weekly Healing Goals</div>
+      <div class="weekly-row"><div class="wi">🐟</div><div class="wt">Fish: 2–3× per week</div></div>
+      <div class="weekly-row"><div class="wi">🍗</div><div class="wt">Chicken: 3–4× per week</div></div>
+      <div class="weekly-row"><div class="wi">🥬</div><div class="wt">Daily cooked vegetables + greens</div></div>
+      <div class="weekly-row"><div class="wi">🚶‍♀️</div><div class="wt">Slow walks daily</div></div>
+      <div class="weekly-row"><div class="wi">🧘‍♀️</div><div class="wt">Siddha meditation morning + night</div></div>
+      <div class="weekly-row"><div class="wi">🚫</div><div class="wt">Reduce ultra-processed foods</div></div>
+      <div class="weekly-row"><div class="wi">🌸</div><div class="wt">Prioritise calm + consistency over perfection</div></div>
+    </div>
+
+    <!-- Things to avoid -->
+    <div class="card">
+      <div class="card-title" style="font-size:15px;color:var(--pink-deep);">🚫 Avoid During Healing Phase</div>
+      <div class="avoid-grid">
+        <span class="avoid-chip">Extreme fasting</span>
+        <span class="avoid-chip">Overexercising</span>
+        <span class="avoid-chip">Crash dieting</span>
+        <span class="avoid-chip">Excess sugar</span>
+        <span class="avoid-chip">Frequent takeout</span>
+        <span class="avoid-chip">Too many supps at once</span>
+        <span class="avoid-chip">Late-night eating</span>
+        <span class="avoid-chip">Skipping meals</span>
+        <span class="avoid-chip">Biscuits + sugary tea daily</span>
+        <span class="avoid-chip">Fried snacks regularly</span>
+        <span class="avoid-chip">Intense workouts</span>
+        <span class="avoid-chip">Phone on waking</span>
+      </div>
+    </div>
+
+  </div><!-- /supplements -->
+
+  <!-- ══════════════ REMINDERS ══════════════ -->
+  <div id="tab-reminders" class="section">
+
+    <div class="notif-banner">
+      <div style="font-size:22px;">🔔</div>
+      <div class="nt"><h4>Enable daily reminders</h4><p>All your routine timings — supplements, meditation, walk, sleep</p></div>
+      <button class="notif-btn" onclick="requestNotifications()">Enable</button>
+    </div>
+
+    <div class="sec-label">🌅 Morning</div>
+    <div class="rem-card rsid"><div class="rem-icon ri-m">🌅</div><div class="rem-info"><div class="rem-name">Wake up slowly</div><div class="rem-detail">Warm water · Open window · No phone</div></div><div class="rem-time" style="color:var(--lav-deep)">6:30</div></div>
+    <div class="rem-card"><div class="rem-icon ri-s">🫙</div><div class="rem-info"><div class="rem-name">Amla juice (empty stomach)</div><div class="rem-detail">Diluted · Optional: warm jeera water</div></div><div class="rem-time">7:00</div></div>
+    <div class="rem-card rwalk"><div class="rem-icon ri-w">🚶‍♀️</div><div class="rem-info"><div class="rem-name">Gentle Movement</div><div class="rem-detail">Light stretching · Slow walk · Deep breathing</div></div><div class="rem-time" style="color:var(--mauve-deep)">7:20</div></div>
+    <div class="rem-card"><div class="rem-icon ri-s">🍳</div><div class="rem-info"><div class="rem-name">Breakfast + Morning Supps</div><div class="rem-detail">B12 · CoQ10 · Lactoferrin · Folate · Omega-3 · Choline</div></div><div class="rem-time">8:00</div></div>
+    <div class="rem-card rmed"><div class="rem-icon ri-m">🌿</div><div class="rem-info"><div class="rem-name">Siddha Medication (Morning)</div><div class="rem-detail">30–45 min gap from supplements</div></div><div class="rem-time" style="color:var(--lav-deep)">8:45</div></div>
+
+    <div class="sec-label">☀️ Midday</div>
+    <div class="rem-card"><div class="rem-icon ri-s">🥗</div><div class="rem-info"><div class="rem-name">Lunch + D3+K2 · Vit E · Vit C · NAC</div><div class="rem-detail">Largest balanced meal · With fat for fat-soluble vitamins</div></div><div class="rem-time">12:30</div></div>
+    <div class="rem-card rwalk"><div class="rem-icon ri-w">🚶‍♀️</div><div class="rem-info"><div class="rem-name">Post-Lunch Walk</div><div class="rem-detail">10–15 min slow walk · Blood sugar + digestion</div></div><div class="rem-time" style="color:var(--mauve-deep)">1:45</div></div>
+
+    <div class="sec-label">🌆 Afternoon</div>
+    <div class="rem-card"><div class="rem-icon ri-s">🌰</div><div class="rem-info"><div class="rem-name">Light Snack</div><div class="rem-detail">Buttermilk / sundal / fruit + nuts / soup / roasted channa</div></div><div class="rem-time">4:30</div></div>
+    <div class="rem-card rwalk"><div class="rem-icon ri-w">🚶‍♀️</div><div class="rem-info"><div class="rem-name">Gentle Evening Movement</div><div class="rem-detail">Slow walk or light stretching · No intense workouts</div></div><div class="rem-time" style="color:var(--mauve-deep)">6:00</div></div>
+
+    <div class="sec-label">🌙 Night</div>
+    <div class="rem-card"><div class="rem-icon ri-s">🍲</div><div class="rem-info"><div class="rem-name">Dinner (lighter than lunch)</div><div class="rem-detail">Protein + soup + cooked vegetables · Finish by 8:30 PM</div></div><div class="rem-time">7:30</div></div>
+    <div class="rem-card rmed"><div class="rem-icon ri-m">🌿</div><div class="rem-info"><div class="rem-name">Siddha Medication (Night)</div><div class="rem-detail">As prescribed</div></div><div class="rem-time" style="color:var(--lav-deep)">9:00</div></div>
+    <div class="rem-card"><div class="rem-icon ri-s">💊</div><div class="rem-info"><div class="rem-name">Night Recovery Stack</div><div class="rem-detail">Magnesium · Glycine · Zinc · Inositol · Optional: Epsom lotion</div></div><div class="rem-time">9:30</div></div>
+    <div class="rem-card"><div class="rem-icon ri-s">📵</div><div class="rem-info"><div class="rem-name">Screens Off · Wind Down</div><div class="rem-detail">Dark cool room · No scrolling in bed</div></div><div class="rem-time">10:00</div></div>
+    <div class="rem-card"><div class="rem-icon ri-s">😴</div><div class="rem-info"><div class="rem-name">Sleep</div><div class="rem-detail">Consistent timing · 7.5–8 hrs target · Immune + TTC hormones</div></div><div class="rem-time">10:30</div></div>
+
+    <div class="sec-label" style="color:#C03030;">🚨 Call Doctor Immediately If</div>
+    <div class="card" style="border:1px solid rgba(200,80,80,0.13);">
+      <div class="warn-item"><div class="wdot"></div>New or worsening numbness anywhere</div>
+      <div class="warn-item"><div class="wdot"></div>Vision changes — blurring, pain, double vision</div>
+      <div class="warn-item"><div class="wdot"></div>Sudden weakness in arms or legs</div>
+      <div class="warn-item"><div class="wdot"></div>Bladder or bowel control changes</div>
+      <div class="warn-item"><div class="wdot"></div>Unusual fatigue spike lasting 3+ days</div>
+      <div class="warn-item"><div class="wdot"></div>Balance problems or new gait changes</div>
+    </div>
+
+  </div><!-- /reminders -->
+
+  <!-- ══════════════ LOG ══════════════ -->
+  <div id="tab-log" class="section">
+    <div class="card">
+      <div class="card-title">📓 Daily Check-in</div>
+
+      <label class="log-label">Cycle Day</label>
+      <div class="slider-row"><span class="slider-lbl">Day</span><input type="range" min="1" max="28" value="3" id="cycleDaySlider" oninput="updateSlider('cycleDay')"><span class="slider-val" id="cycleDayVal">3</span></div>
+
+      <label class="log-label">Energy Level</label>
+      <div class="slider-row"><span class="slider-lbl">Energy</span><input type="range" min="1" max="10" value="5" id="energySlider" oninput="updateSlider('energy')"><span class="slider-val" id="energyVal">5</span></div>
+
+      <label class="log-label">Numbness (1=none · 10=severe)</label>
+      <div class="slider-row"><span class="slider-lbl">Numbness</span><input type="range" min="1" max="10" value="3" id="numbnessSlider" oninput="updateSlider('numbness')"><span class="slider-val" id="numbnessVal">3</span></div>
+
+      <label class="log-label">Mood</label>
+      <div class="slider-row"><span class="slider-lbl">Mood</span><input type="range" min="1" max="10" value="6" id="moodSlider" oninput="updateSlider('mood')"><span class="slider-val" id="moodVal">6</span></div>
+
+      <label class="log-label">Sleep (hours)</label>
+      <div class="slider-row"><span class="slider-lbl">Sleep</span><input type="range" min="3" max="10" step="0.5" value="7" id="sleepSlider" oninput="updateSlider('sleep')"><span class="slider-val" id="sleepVal">7</span></div>
+
+      <label class="log-label">Symptoms Today</label>
+      <div class="sym-grid" id="symGrid"></div>
+
+      <label class="log-label">Notes &amp; Observations</label>
+      <textarea rows="3" id="noteInput" placeholder="e.g. Mild tingling left hand, started iron supplement, felt tired after walk…"></textarea>
+
+      <label class="log-label">Supplements Taken Today</label>
+      <div class="sym-grid" id="suppGrid"></div>
+
+      <div style="height:10px;"></div>
+      <button class="save-btn" onclick="saveLog()">Save Today's Entry ✓</button>
+    </div>
+  </div><!-- /log -->
+
+  <!-- ══════════════ HISTORY ══════════════ -->
+  <div id="tab-history" class="section">
+    <div class="card" style="background:linear-gradient(135deg,var(--lav-pale),white);">
+      <div class="card-title" style="font-size:15px;">📊 Your Wellness Log</div>
+      <p style="font-size:11px;color:var(--text-light);font-style:italic;">Share with your neurologist. Patterns over time matter.</p>
+    </div>
+    <div id="historyList"><div class="empty-state"><div class="em">🌸</div><p>Your daily entries appear here.<br>Start from the Log tab.</p></div></div>
+  </div>
+
+</div><!-- /app-body -->
+
+<!-- BOTTOM NAV -->
+<div class="bot-nav">
+  <button class="nav-btn active" onclick="showTab('today',this)"><span class="ni">☀️</span>Today<span class="nav-dot"></span></button>
+  <button class="nav-btn" onclick="showTab('supplements',this)"><span class="ni">💊</span>Supps<span class="nav-dot"></span></button>
+  <button class="nav-btn" onclick="showTab('reminders',this)"><span class="ni">🔔</span>Remind<span class="nav-dot"></span></button>
+  <button class="nav-btn" onclick="showTab('log',this)"><span class="ni">📓</span>Log<span class="nav-dot"></span></button>
+  <button class="nav-btn" onclick="showTab('history',this)"><span class="ni">📈</span>History<span class="nav-dot"></span></button>
+</div>
+
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-emoji" id="modalEmoji">🩷</div>
+    <h3 id="modalTitle"></h3>
+    <p id="modalBody"></p>
+    <input type="date" id="modalDateInput" class="modal-date-input">
+    <div class="modal-btns" id="modalBtns"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   STORAGE KEYS
+══════════════════════════════════════════════════ */
+const SK   = 'sai_wellness_v4';
+const CK   = 'sai_checks_v4';
+const PK   = 'sai_period_start';
+const WK   = 'sai_water_v4';
+
+/* ══════════════════════════════════════════════════
+   ROUTINE CHECKLIST DATA
+   Each item: { id, label, note, tag }
+   tags: supp | med | food | move
+══════════════════════════════════════════════════ */
+const ROUTINE = {
+  'list-wakeup': [
+    { id:'wake_slow',    label:'Wake up slowly',                          note:'No alarm stress — gentle start',      tag:'move' },
+    { id:'warm_water',   label:'Drink 1 glass warm water',                note:'Room temp or slightly warm',          tag:'food' },
+    { id:'no_phone',     label:'Avoid phone immediately on waking',       note:'Give yourself 20 min first',          tag:'' },
+    { id:'open_window',  label:'Open window / get sunlight exposure',     note:'Activates Vitamin D3',                tag:'move' },
+  ],
+  'list-empty': [
+    { id:'amla_juice',   label:'Amla juice (diluted)',                    note:'Empty stomach · Vitamin C + immunity', tag:'food' },
+    { id:'jeera_water',  label:'Optional: Warm jeera water',              note:'If digestion feels sluggish',         tag:'food' },
+  ],
+  'list-movement': [
+    { id:'stretching',   label:'Light stretching',                        note:'5–10 min · Neck, back, hips',         tag:'move' },
+    { id:'slow_walk_am', label:'Slow walk / sunlight exposure 10–15 min', note:'Gentle circulation support',          tag:'move' },
+    { id:'breathing',    label:'Deep breathing',                          note:'4-7-8 or simple diaphragmatic',       tag:'move' },
+  ],
+  'list-breakfast': [
+    { id:'breakfast',    label:'Protein-focused breakfast',               note:'Veg dosa · Idli + sambar · Moong dal chilla · Ragi dosa', tag:'food' },
+    { id:'supp_b12',     label:'Vitamin B12 (Methylcobalamin)',           note:'1000 mcg · Sublingual preferred',     tag:'supp' },
+    { id:'supp_coq10',   label:'CoQ10 (Ubiquinol)',                      note:'100–200 mg · With fat',               tag:'supp' },
+    { id:'supp_lacto',   label:'Lactoferrin',                             note:'200–300 mg · 30 min gap from other supps', tag:'supp' },
+    { id:'supp_folate',  label:'Methylfolate + Omega-3 + Choline',       note:'With fatty breakfast',                tag:'supp' },
+  ],
+  'list-siddha-am': [
+    { id:'siddha_am',    label:'Siddha medication — morning dose',        note:'As prescribed · 30–45 min gap from supplements', tag:'med' },
+  ],
+  'list-lunch': [
+    { id:'lunch',        label:'Balanced lunch — largest meal of the day',note:'Protein + cooked veggies + greens + moderate rice/millet', tag:'food' },
+    { id:'lunch_ex',     label:'Example: hand-pounded rice + fish curry + keerai', note:'or millet + chicken curry + poriyal', tag:'food' },
+    { id:'supp_d3k2',    label:'Vitamin D3 + K2',                        note:'2000–4000 IU D3 + 100 mcg K2 · With fat', tag:'supp' },
+    { id:'supp_vite',    label:'Vitamin E',                              note:'200–400 IU · With fat',               tag:'supp' },
+    { id:'supp_vitc',    label:'Vitamin C + NAC',                        note:'500 mg Vit C + 600 mg NAC',           tag:'supp' },
+  ],
+  'list-postlunch': [
+    { id:'postlunch_walk', label:'10–15 min slow walk after lunch',      note:'Blood sugar regulation + digestion',  tag:'move' },
+  ],
+  'list-snack': [
+    { id:'snack',        label:'Light snack',                             note:'Buttermilk / sundal / fruit+nuts / soup / roasted channa', tag:'food' },
+    { id:'snack_avoid',  label:'Avoid biscuits + sugary tea today',       note:'Also avoid fried snacks',             tag:'' },
+  ],
+  'list-evening': [
+    { id:'eve_walk',     label:'Slow walk OR light mobility / stretching', note:'Keep body moving without stressing nervous system', tag:'move' },
+    { id:'eve_no_intense', label:'No intense workout today',              note:'Protect nervous system during healing', tag:'' },
+  ],
+  'list-dinner': [
+    { id:'dinner',       label:'Light dinner (lighter than lunch)',       note:'Before 8:30 PM ideally',              tag:'food' },
+    { id:'dinner_ex',    label:'Soup + grilled chicken/fish  OR  keerai soup + veg', note:'Less oily · Protein + cooked veg', tag:'food' },
+  ],
+  'list-siddha-pm': [
+    { id:'siddha_pm',    label:'Siddha medication — night dose',          note:'As prescribed',                       tag:'med' },
+  ],
+  'list-nightstack': [
+    { id:'mag_glyc',     label:'Magnesium Glycinate 200–350 mg',         note:'Better sleep + nerve relaxation',     tag:'supp' },
+    { id:'glycine',      label:'Glycine 2–3g',                           note:'Mix in warm water · Sleep depth',     tag:'supp' },
+    { id:'night_supps',  label:'Zinc + Inositol',                        note:'15–25 mg Zinc · 2g Inositol',        tag:'supp' },
+    { id:'epsom_lotion', label:'Optional: Magnesium/Epsom lotion',       note:'On calves, shoulders, neck, lower back', tag:'move' },
+  ],
+  'list-sleep': [
+    { id:'screens_off',  label:'Screens off — no scrolling in bed',      note:'Melatonin protection',               tag:'' },
+    { id:'dark_room',    label:'Dark cool room',                         note:'Optimal for immune regulation + TTC hormones', tag:'' },
+    { id:'sleep',        label:'Sleep by 10:30–11:00 PM',               note:'Consistent timing = nerve repair + hormone balance', tag:'' },
+  ],
+};
+
+const SYMPTOMS    = ['Numbness','Tingling','Fatigue','Headache','Back pain','Vision change','Weakness','Cramps','Bloating','Mood dip','Poor sleep','Brain fog','Nausea','Joint pain'];
+const SUPPS_TAKEN = ['B12','CoQ10','Lactoferrin','Folate','Omega-3','Choline','D3+K2','Vit E','Vit C','NAC','Iron','Magnesium','Glycine','Zinc','Inositol'];
+
+const TESTS = [
+  { name:'CD19 / CD20 (B-cell count)',    why:'Critical — guides TTC go/no-go. Shows Rituximab effect remaining.',      p:'urgent'  },
+  { name:'Vitamin D (25-OH)',             why:'Likely deficient. Affects nerve repair & immune stability.',              p:'urgent'  },
+  { name:'Vitamin B12',                   why:'Baseline before supplementing. Absorption varies.',                       p:'urgent'  },
+  { name:'TSH (Thyroid)',                 why:'Affects fertility and immune function. Dysregulated in autoimmune.',       p:'urgent'  },
+  { name:'CRP + ESR',                     why:'Inflammation markers. Confirms no subclinical flare before TTC.',         p:'soon'    },
+  { name:'CBC (Complete Blood Count)',    why:'General baseline. Check haemoglobin — important given cycle.',            p:'soon'    },
+  { name:'Ferritin (Iron stores)',        why:'Menstrual loss + nerve health. Low ferritin mimics relapse fatigue.',      p:'soon'    },
+  { name:'HbA1c + Fasting glucose',      why:'Steroids affect blood sugar. Your records note hyperglycemia risk.',       p:'soon'    },
+  { name:'ANA / MOG antibody titre',     why:'Baseline level. Useful to track across pregnancy.',                        p:'routine' },
+  { name:'Homocysteine',                 why:'Elevated levels impair myelin repair. B12/Folate help lower it.',          p:'routine' },
+];
+
+const PHASE_TIPS = {
+  menstrual:  'Menstrual phase (Days 1–5). Rest more, eat iron-rich warm foods — spinach, dates, sesame, beetroot. Coconut water for electrolytes. Castor oil compress on lower back is fine. Light walking only if energy allows.',
+  follicular: 'Follicular phase (Days 6–11) — your best energy window! Book blood tests (CD19, Vit D, B12, TSH, CRP, Ferritin). Slightly increase protein. Great time for neurologist appointment. Castor oil compress fine until Day 9.',
+  ovulation:  '🌟 OVULATION WINDOW (Days 11–15) — TTC time! Try on Days 11, 13 and 15. Stop castor oil compress. No new supplements this week. Keep stress very low. Prioritise sleep.',
+  luteal:     'Luteal phase (Days 16–28). Increase magnesium. Reduce intense activity. Eat regularly — no blood sugar dips. Emotional support matters. Around Day 24–26 note early signs, but try not to test before Day 28.',
+};
+
+/* ══════════════════════════════════════════════════
+   CYCLE
+══════════════════════════════════════════════════ */
+function getStoredPeriod() { return localStorage.getItem(PK) || '2025-05-02'; }
+
+function getCycleDay() {
+  const start = new Date(getStoredPeriod()); start.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.floor((today - start)/86400000);
+  if (diff < 0) return 1;
+  return (diff % 28) + 1;
+}
+
+function getNextPeriodDate() {
+  const start = new Date(getStoredPeriod()); start.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.floor((today - start)/86400000);
+  const n = new Date(start);
+  n.setDate(n.getDate() + (Math.floor(diff/28)+1)*28);
+  return n;
+}
+
+/* ══════════════════════════════════════════════════
+   PERIOD UI
+══════════════════════════════════════════════════ */
+function onPeriodChange(v) { updatePeriodHint(v); }
+
+function savePeriodFromInput() {
+  const v = document.getElementById('periodDateInput').value;
+  if (!v) { showToast('Please select a date'); return; }
+  setPeriodDate(v);
+  showToast('🩷 Period date updated! Day '+getCycleDay());
+}
+
+function setPeriodDate(dateStr) {
+  localStorage.setItem(PK, dateStr);
+  document.getElementById('periodDateInput').value = dateStr;
+  updatePeriodHint(dateStr);
+  const day = getCycleDay();
+  updateCycleDisplay(day);
+}
+
+function updatePeriodHint(dateStr) {
+  if (!dateStr) return;
+  const d = new Date(dateStr);
+  const next = new Date(d); next.setDate(next.getDate()+28);
+  document.getElementById('periodHint').textContent =
+    `Last period: ${d.toLocaleDateString('en-IN',{day:'numeric',month:'long'})} · Next expected: ${next.toLocaleDateString('en-IN',{day:'numeric',month:'long'})}`;
+}
+
+function checkPeriodBanner(day) {
+  const snooze = localStorage.getItem('sai_pcb_snooze');
+  if (snooze === new Date().toDateString()) return;
+  const next = getNextPeriodDate();
+  const today = new Date(); today.setHours(0,0,0,0);
+  const daysUntil = Math.round((next-today)/86400000);
+  const banner = document.getElementById('pcb');
+  const msg    = document.getElementById('pcbMsg');
+  if (day >= 25 || daysUntil <= 3) {
+    banner.classList.add('show');
+    if      (daysUntil < 0)  msg.textContent = `Period is ${Math.abs(daysUntil)} day${Math.abs(daysUntil)>1?'s':''} late (expected ${next.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}). Has it started?`;
+    else if (daysUntil === 0) msg.textContent = 'Period is expected today (Day 28). Has it started?';
+    else                      msg.textContent = `Day ${day} — period expected in ~${daysUntil} day${daysUntil>1?'s':''}. Watching for it!`;
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+function periodStartedToday() {
+  setPeriodDate(new Date().toISOString().split('T')[0]);
+  document.getElementById('pcb').classList.remove('show');
+  showToast('🩷 New cycle started! Day 1 ✨');
+}
+
+function periodNotYet() {
+  localStorage.setItem('sai_pcb_snooze', new Date().toDateString());
+  document.getElementById('pcb').classList.remove('show');
+  showToast('Got it — checking again tomorrow 🌸');
+}
+
+function showLatePeriodModal() {
+  document.getElementById('modalEmoji').textContent = '🌸';
+  document.getElementById('modalTitle').textContent = 'Period late or testing?';
+  document.getElementById('modalBody').textContent  = 'Enter the date your period actually started, or choose an option below.';
+  document.getElementById('modalDateInput').value   = new Date().toISOString().split('T')[0];
+  document.getElementById('modalDateInput').style.display = 'block';
+  document.getElementById('modalBtns').innerHTML = `
+    <button class="modal-btn mb-pri" onclick="setPeriodFromModal()">Save as period start date</button>
+    <button class="modal-btn mb-sec" onclick="closeModalDirect();showToast('🤞 Fingers crossed! Check back soon 🌸')">Taking a test — wait &amp; see</button>
+    <button class="modal-btn mb-ghost" onclick="closeModalDirect()">Cancel</button>`;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function setPeriodFromModal() {
+  const v = document.getElementById('modalDateInput').value;
+  if (!v) { showToast('Please select a date'); return; }
+  setPeriodDate(v);
+  closeModalDirect();
+  document.getElementById('pcb').classList.remove('show');
+  showToast('🩷 New cycle saved! Day 1 ✨');
+}
+
+/* ══════════════════════════════════════════════════
+   CYCLE DISPLAY
+══════════════════════════════════════════════════ */
+function updateCycleDisplay(day) {
+  const phase = day<=5?'menstrual':day<=11?'follicular':day<=15?'ovulation':'luteal';
+  const pIdx  = ['menstrual','follicular','ovulation','luteal'].indexOf(phase);
+  const emj   = {menstrual:'🔴',follicular:'🌱',ovulation:'🌟',luteal:'🌙'};
+  const nms   = {menstrual:'Menstrual',follicular:'Follicular',ovulation:'Ovulation',luteal:'Luteal'};
+
+  document.getElementById('cycleBadge').textContent = `${emj[phase]} Day ${day} · ${nms[phase]}`;
+
+  const dOv = day<11?11-day:day<=15?0:39-day;
+  const ttcB = document.getElementById('ttcBadge');
+  if (day>=11&&day<=15) { ttcB.textContent='🌟 TTC window NOW!'; ttcB.classList.add('hi'); }
+  else                  { ttcB.textContent=`🌟 TTC in ~${dOv} days`; ttcB.classList.remove('hi'); }
+
+  document.getElementById('phaseTip').textContent = PHASE_TIPS[phase];
+
+  for(let i=0;i<4;i++) document.getElementById('chip'+i).classList.toggle('current',i===pIdx);
+
+  // TTC days
+  document.getElementById('ttcDays').innerHTML = [11,13,15].map(d=>{
+    const isCur=day===d, isPast=day>d;
+    return `<div class="ttc-day ${isCur?'try':''}">
+      <div class="dn">${d}</div><div class="dl">Cycle day</div>
+      <div class="da">${isCur?'✨ Today!':isPast?'✓ Past':'in '+(d-day)+'d'}</div></div>`;
+  }).join('');
+  document.getElementById('ttcNote').textContent = (day>=11&&day<=15)
+    ? '🌟 You are in your TTC window right now!'
+    : 'Try on Days 11, 13, and 15 of your cycle.';
+
+  document.getElementById('cycleDaySlider').value = day;
+  document.getElementById('cycleDayVal').textContent = day;
+
+  checkPeriodBanner(day);
+}
+
+/* ══════════════════════════════════════════════════
+   CHECKLIST
+══════════════════════════════════════════════════ */
+const TAG_LABEL = { supp:'💊 Supplement', med:'🌿 Siddha', food:'🍽 Food', move:'🚶 Movement', '':'' };
+
+function renderChecklists() {
+  const todayKey = new Date().toDateString();
+  const allChecks = JSON.parse(localStorage.getItem(CK)||'{}');
+  const checks = allChecks[todayKey] || {};
+  let totalItems=0, doneItems=0;
+
+  Object.keys(ROUTINE).forEach(listId => {
+    const container = document.getElementById(listId);
+    if (!container) return;
+    container.innerHTML = '';
+    ROUTINE[listId].forEach(item => {
+      totalItems++;
+      const done = checks[item.id]||false;
+      if (done) doneItems++;
+      const div = document.createElement('div');
+      div.className = 'check-item'+(done?' done':'');
+      div.innerHTML = `<div class="check-box"></div>
+        <div class="check-label">
+          <span class="cl-main">${item.label}</span>
+          ${item.note?`<span class="cl-note">${item.note}</span>`:''}
+          ${item.tag?`<span class="cl-tag ${item.tag}">${TAG_LABEL[item.tag]}</span>`:''}
+        </div>`;
+      div.onclick = () => {
+        const s=JSON.parse(localStorage.getItem(CK)||'{}');
+        if(!s[todayKey])s[todayKey]={};
+        s[todayKey][item.id]=!s[todayKey][item.id];
+        localStorage.setItem(CK,JSON.stringify(s));
+        div.classList.toggle('done',s[todayKey][item.id]);
+        recalcProgress();
+        if(s[todayKey][item.id])showToast('✓ Done!');
+      };
+      container.appendChild(div);
+    });
+  });
+  updateProgressDisplay(doneItems, totalItems);
+}
+
+function recalcProgress() {
+  const todayKey = new Date().toDateString();
+  const checks = JSON.parse(localStorage.getItem(CK)||'{}')[todayKey]||{};
+  let total=0, done=0;
+  Object.values(ROUTINE).flat().forEach(item=>{ total++; if(checks[item.id])done++; });
+  updateProgressDisplay(done, total);
+}
+
+function updateProgressDisplay(done, total) {
+  const pct = Math.round((done/total)*100);
+  document.getElementById('progressCircle').style.strokeDashoffset = 151-(pct/100)*151;
+  document.getElementById('progressText').textContent = pct+'%';
+  const msgs = [[0,'Start your day ✨','Tap items to check off'],[1,'Keep going 💪',`${done}/${total} done`],[50,'More than halfway 🌸',`${done}/${total} done`],[80,'Almost there ✨',`${done}/${total} done`],[100,'Perfect day! 🎉','All done — rest well 🌸']];
+  let m=msgs[0]; for(const x of msgs){if(pct>=x[0])m=x;}
+  document.getElementById('progressLabel').textContent = m[1];
+  document.getElementById('progressSub').textContent   = m[2];
+}
+
+/* ══════════════════════════════════════════════════
+   WATER TRACKER
+══════════════════════════════════════════════════ */
+function getWaterToday() {
+  const d = JSON.parse(localStorage.getItem(WK)||'{}');
+  return d[new Date().toDateString()]||0;
+}
+function addGlass() {
+  const d = JSON.parse(localStorage.getItem(WK)||'{}');
+  const k = new Date().toDateString();
+  d[k] = Math.min((d[k]||0)+1, 12);
+  localStorage.setItem(WK,JSON.stringify(d));
+  renderWater();
+  showToast('💧 Glass added!');
+}
+function resetWater() {
+  const d = JSON.parse(localStorage.getItem(WK)||'{}');
+  d[new Date().toDateString()] = 0;
+  localStorage.setItem(WK,JSON.stringify(d));
+  renderWater();
+}
+function renderWater() {
+  const g = getWaterToday();
+  document.getElementById('waterCount').textContent = g+' / 10';
+}
+
+/* ══════════════════════════════════════════════════
+   SLIDERS
+══════════════════════════════════════════════════ */
+function updateSlider(type) {
+  const v = document.getElementById(type+'Slider').value;
+  document.getElementById(type+'Val').textContent = v;
+  if (type==='cycleDay') updateCycleDisplay(parseInt(v));
+}
+
+/* ══════════════════════════════════════════════════
+   LOG
+══════════════════════════════════════════════════ */
+function buildChips(id, items) {
+  const c = document.getElementById(id); c.innerHTML='';
+  items.forEach(item=>{
+    const s=document.createElement('span'); s.className='sym-chip'; s.textContent=item;
+    s.onclick=()=>s.classList.toggle('sel'); c.appendChild(s);
+  });
+}
+
+function saveLog() {
+  const selSym  = [...document.querySelectorAll('#symGrid .sym-chip.sel')].map(e=>e.textContent);
+  const selSupp = [...document.querySelectorAll('#suppGrid .sym-chip.sel')].map(e=>e.textContent);
+  const entry = {
+    date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),
+    dateKey:new Date().toDateString(),
+    energy:document.getElementById('energySlider').value,
+    numbness:document.getElementById('numbnessSlider').value,
+    mood:document.getElementById('moodSlider').value,
+    sleep:document.getElementById('sleepSlider').value,
+    cycleDay:document.getElementById('cycleDaySlider').value,
+    symptoms:selSym, supps:selSupp,
+    note:document.getElementById('noteInput').value
+  };
+  const logs = JSON.parse(localStorage.getItem(SK)||'[]');
+  const idx  = logs.findIndex(l=>l.dateKey===entry.dateKey);
+  if (idx>=0) logs[idx]=entry; else logs.unshift(entry);
+  localStorage.setItem(SK,JSON.stringify(logs));
+  loadHistory();
+  showToast('📓 Entry saved!');
+  document.getElementById('noteInput').value='';
+  document.querySelectorAll('.sym-chip.sel').forEach(c=>c.classList.remove('sel'));
+}
+
+function loadHistory() {
+  const logs = JSON.parse(localStorage.getItem(SK)||'[]');
+  const c = document.getElementById('historyList');
+  if (!logs.length) { c.innerHTML='<div class="empty-state"><div class="em">🌸</div><p>Your daily entries appear here.<br>Start from the Log tab.</p></div>'; return; }
+  c.innerHTML = logs.slice(0,14).map(log=>`
+    <div class="log-entry">
+      <div class="led">📅 ${log.date} · Cycle Day ${log.cycleDay}</div>
+      <div class="log-stats">
+        <div class="log-stat"><div class="v">${log.energy}</div><div class="l">Energy</div></div>
+        <div class="log-stat"><div class="v">${log.numbness}</div><div class="l">Numbness</div></div>
+        <div class="log-stat"><div class="v">${log.mood}</div><div class="l">Mood</div></div>
+        <div class="log-stat"><div class="v">${log.sleep}h</div><div class="l">Sleep</div></div>
+      </div>
+      ${log.symptoms?.length?`<div class="log-syms">${log.symptoms.map(s=>`<span class="log-sym">${s}</span>`).join('')}</div>`:''}
+      ${log.note?`<div class="log-note">"${log.note}"</div>`:''}
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   TESTS
+══════════════════════════════════════════════════ */
+function renderTests() {
+  document.getElementById('testList').innerHTML = TESTS.map(t=>`
+    <div class="test-item">
+      <div class="test-ico">🩸</div>
+      <div class="test-body"><div class="test-name">${t.name}</div><div class="test-why">${t.why}</div></div>
+      <span class="test-pri ${t.p==='urgent'?'tp-u':t.p==='soon'?'tp-s':'tp-r'}">${t.p}</span>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   NOTIFICATIONS
+══════════════════════════════════════════════════ */
+function requestNotifications() {
+  if (!('Notification' in window)) { showToast('Not supported here'); return; }
+  Notification.requestPermission().then(p=>{
+    if (p==='granted') { showToast('🔔 Reminders enabled!'); scheduleAll(); }
+    else showToast('Enable in browser settings');
+  });
+}
+function scheduleAll() {
+  const REM = [
+    {h:6,m:30,t:'🌅 Wake Up Gently',b:'Warm water · Open window · No phone for 20 min'},
+    {h:7,m:0, t:'🫙 Amla Juice (empty stomach)',b:'Diluted · Optional jeera water if sluggish'},
+    {h:7,m:20,t:'🚶‍♀️ Gentle Morning Movement',b:'Light stretching · Slow walk · Deep breathing'},
+    {h:8,m:0, t:'🍳 Breakfast + Morning Supplements',b:'B12 · CoQ10 · Lactoferrin · Folate · Omega-3 · Choline'},
+    {h:8,m:45,t:'🌿 Siddha Medication (Morning)',b:'30–45 min gap from supplements'},
+    {h:12,m:30,t:'🥗 Lunch + Supplements',b:'D3+K2 · Vit E · Vit C · NAC · Iron (if needed)'},
+    {h:13,m:45,t:'🚶‍♀️ Post-Lunch Walk',b:'10–15 min slow walk'},
+    {h:16,m:30,t:'🌰 Light Snack',b:'Buttermilk / sundal / fruit+nuts / soup'},
+    {h:18,m:0, t:'🚶‍♀️ Gentle Evening Movement',b:'Slow walk or light stretching — no intense workouts'},
+    {h:19,m:30,t:'🍲 Dinner Time',b:'Lighter than lunch · Finish before 8:30 PM'},
+    {h:21,m:0, t:'🌿 Siddha Medication (Night)',b:'As prescribed'},
+    {h:21,m:30,t:'🌙 Night Recovery Stack',b:'Magnesium · Glycine · Zinc · Inositol'},
+    {h:22,m:0, t:'📵 Screens Off',b:'Dark cool room — protect melatonin'},
+    {h:22,m:30,t:'😴 Sleep Time',b:'7.5–8 hours = nerve repair + TTC hormones'},
+  ];
+  const now = new Date();
+  REM.forEach(r=>{
+    const t=new Date(); t.setHours(r.h,r.m,0,0);
+    if(t<=now) t.setDate(t.getDate()+1);
+    setTimeout(()=>new Notification(r.t,{body:r.b,icon:'🌸'}), t-now);
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   TABS
+══════════════════════════════════════════════════ */
+function showTab(tab, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.getElementById('appBody').scrollTop = 0;
+}
+
+/* ══════════════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════════════ */
+function closeModal(e) { if(e.target===document.getElementById('modalOverlay'))closeModalDirect(); }
+function closeModalDirect() { document.getElementById('modalOverlay').classList.remove('show'); }
+
+/* ══════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════ */
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ══════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════ */
+function init() {
+  // Header date
+  document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  // Period
+  const pd = getStoredPeriod();
+  document.getElementById('periodDateInput').value = pd;
+  updatePeriodHint(pd);
+
+  // Cycle
+  const day = getCycleDay();
+  updateCycleDisplay(day);
+
+  // Checklists
+  renderChecklists();
+
+  // Water
+  renderWater();
+
+  // Chips
+  buildChips('symGrid',  SYMPTOMS);
+  buildChips('suppGrid', SUPPS_TAKEN);
+
+  // Tests
+  renderTests();
+
+  // History
+  loadHistory();
+}
+
+init();
+</script>
+</body>
+</html>
